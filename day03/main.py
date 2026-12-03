@@ -2,7 +2,6 @@
 
 import argparse
 import functools
-import itertools
 
 
 class Inf:
@@ -13,20 +12,8 @@ class Inf:
         return False
 
 
-class Sup:
-    def __lt__(self, other):
-        return False
-
-    def __gt__(self, other):
-        return True
-
-
 def Max(xs):
     return functools.reduce(max, xs, initial=Inf())
-
-
-def Min(xs):
-    return functools.reduce(min, xs, initial=Sup())
 
 
 def parse(fh):
@@ -56,19 +43,14 @@ def part1(data):
 def part2(data):
     limit = min(Max(x for x, y in data), Max(y for x, y in data)) + 1
 
-    def dist(p, q):
-        return abs(p[0] - q[0]) + abs(p[1] - q[1])
-
-    # for every p:
-    #   for every d:
-    #       find all vectors of length d - should filter these because it's not any vectors
-    #           if we're considering (vx, vy) the other candidate vectors are (-vy, vx), (-vx, -vy), (vy, -vx)
-    #           assuming (x, y) is our first point, the other three are
-    #           - (x + vx, y + vy)
-    #           - (x + vx - vy, y + vx + vy)
-    #           - (x - vy, y + vx)
-    #       starting at p, take 4 steps and see if we stay on the grid and return to p
-
+    # for every p in data:
+    #   for every possible vector length d:
+    #       find all vectors of length d that could form a square starting at p
+    #       if we're considering (vx, vy) the other candidate vectors are (-vy, vx), (-vx, -vy), (vy, -vx)
+    #       assuming (x, y) is our first point, the other three are
+    #         - (x + vx, y + vy)
+    #         - (x + vx - vy, y + vx + vy)
+    #         - (x - vy, y + vx)
     found = set()
     for x, y in data:
         for d in range(1, limit + 1):
