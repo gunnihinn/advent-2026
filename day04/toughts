@@ -1,0 +1,18 @@
+if n is given we can check if a solution of length n is possible:
+check if
+
+	code[m] = code[k] or ? for all k = m (mod n) (*)
+
+if this check passes for n, we can collect all the letters != ? in the code to form an alphabet A.
+if A is empty, any letter gives a solution because we only have ?.
+otherwise, pick a in A.
+a solution of length n that starts with a is a solution of code' of length n-1, where code' is code but we remove all elements with index i = 0 (mod n) (**)
+this lets us recurse.
+the base case is an empty alphabet or length 1, where we have trivial solutions for either
+
+for a code of length n, we have to check for solutions of lengths 1 <= k <= n.
+
+* is not quite precise enough: it allows ? to match different characters.
+we should loop through conjugacy classes and pick the first non-? character as a representative
+
+** gives several code, but ... nothing? no, one code

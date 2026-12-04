@@ -3,6 +3,7 @@
 }:
 
 pkgs.mkShell {
-  buildInputs = [
+  buildInputs = with pkgs; [
+    pypy3
   ];
 }
