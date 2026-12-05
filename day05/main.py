@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 
 import argparse
-import copy
-import functools
 import itertools
 
 
@@ -30,14 +28,6 @@ def bksp(n):
     return n // 10
 
 
-def ev(ops, initial=0):
-    return functools.reduce(
-        lambda a, op: op(a),
-        ops,
-        initial=initial,
-    )
-
-
 def parse(fh):
     ops = []
     for op in fh.read().strip().split(" "):
@@ -58,22 +48,23 @@ def parse(fh):
 
 
 def part1(data):
-    ns = set()
-    for k in range(4):
-        ns.update(map(ev, itertools.product(data, repeat=k)))
+    ns = {0}
+    for k in range(3):
+        for n, op in itertools.product(ns, data):
+            ns.add(op(n))
 
     return sum(ns)
 
 
 def part2(data):
     ns = {0}
-    nxt = set()
-    k = 1
-    while ns != nxt:
-        print(f"k={k}, len(ns)={len(ns)}")
-        nxt = copy.copy(ns)
-        ns.update(n for n in map(ev, itertools.product(data, repeat=k)) if n < 10000)
-        k += 1
+    prev = 0
+    while len(ns) != prev:
+        prev = len(ns)
+        for n, op in itertools.product(ns, data):
+            m = op(n)
+            if m < 10000:
+                ns.add(op(n))
 
     return sum(ns)
 
