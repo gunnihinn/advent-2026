@@ -87,7 +87,6 @@ def part2(data):
 
     # flip first coords if needed
     if coords[1][0] - coords[2][0] != 47 - 29:
-        print(f"1: {coords[1]}, 2: {coords[2]}")
         max_x = max(x for x, _ in coords.values())
         coords = {k : (max_x - x, y) for k, (x, y) in coords.items()}
     assert coords[1][0] - coords[2][0] == 47 - 29, f"1: {coords[1]}, 2: {coords[2]}"
