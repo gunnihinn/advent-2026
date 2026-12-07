@@ -1,0 +1,21 @@
+X is between BR and TKRRD
+. BR is between KD and N
+. KD is +10,-48 from HMVF
+
+
+MVRG is between QHVWF and HMVF
+MVRG is -98,-112 from BWQR
+QHVWF is -10,+48 from N -> N is 10,-48 from QHVWF
+
+deductions:
+  A is between B and C /\ B /\ C => A
+  A is between B and C /\ A /\ C => B
+  A is between B and C /\ A /\ B => C
+
+  A is P from B /\ A => B
+  A is P from B /\ B => A
+
+try prolog, because otherwise we end up implementing most of it
+
+between(a, b, c) :- 2 * a.x is.x + c.x /\ 2 * a.y is b.y + c.y
+from(a, b, shift) :- a.x is b.x + shift.x /\ a.y is b.y + shift.y
