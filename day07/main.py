@@ -1,6 +1,26 @@
 #!/usr/bin/env python3
 
 import argparse
+import itertools
+
+
+def solve_between(A, B, C):
+    if sum(x is None for x in [A, B, C]) != 1:
+        raise Exception(f"Too many inputs are unknown: A={A}, B={B}, C={C}")
+
+    if A is None:
+        return (B + C) / 2
+    if B is None:
+        return A * 2 - C
+    if C is None:
+        return A * 2 - B
+
+
+def solve_from(P, A, B):
+    assert P is not None
+    if A is None:
+        return B + P
+    return A - P
 
 
 class pt:
@@ -11,6 +31,15 @@ class pt:
         sx, sy = self.xy
         ox, oy = other.xy
         return pt(sx + ox, sy + oy)
+
+    def __sub__(self, other):
+        sx, sy = self.xy
+        ox, oy = other.xy
+        return pt(sx - ox, sy - oy)
+
+    def __mul__(self, n):
+        sx, sy = self.xy
+        return pt(n * sx, n * sy)
 
     def __neg__(self):
         sx, sy = self.xy
@@ -23,62 +52,105 @@ class pt:
     def __str__(self):
         return f"{self.xy[0]},{self.xy[1]}"
 
-
-def mk_at(name, p):
-    def a(data):
-        print(f"{name}: at {p}")
-        return p
-
-    return a
-
-
-def mk_between(name, p, q):
-    def b(data):
-        print(f"{name}: between {p} and {q}")
-        return (data[p](data) + data[q](data)) / 2
-
-    return b
-
-
-def mk_from(name, p, shift):
-    def f(data):
-        print(f"{name}: {shift} from {p}")
-        return data[p](data) + shift
-
-    return f
+    def __repr__(self):
+        return f"{self.xy[0]},{self.xy[1]}"
 
 
 def parse(fh):
-    data = {}
+    known = {}
+    between = []
+    _from = []
+    eq = []
     for line in fh:
         parts = line.strip().split()
         name = parts[0]
         assert parts[1] == "is"
         if parts[2] == "at":
             x, y = parts[3].split(",")
-            data[name] = mk_at(name, pt(x, y))
+            known[name] = pt(x, y)
         elif parts[2] == "between":
             a = parts[3]
             assert parts[4] == "and"
             b = parts[5]
-            data[name] = mk_between(name, a, b)
+            between.append((name, a, b))
         else:
             assert parts[3] == "from", f"expected from, got {parts[3]} in {parts}"
             x, y = parts[2].replace("+", "").split(",")
             p = pt(x, y)
-            _from = parts[4]
-            data[name] = mk_from(name, _from, p)
-            # data[_from] = mk_from(_from, name, -p)
+            _from.append((p, name, parts[4]))
 
-    return data
+    for l, m in itertools.combinations(between, 2):
+        # A -> B -> C and X -> Y -> Z
+        b, a, c = l
+        y, x, z = m
+        if (a == x and c == z) or (a == z and c == x):
+            eq.append((b, y))
+        elif a == x and b == y:
+            eq.append((c, z))
+        elif a == z and b == y:
+            eq.append((c, x))
+        elif b == y and c == x:
+            eq.append((a, z))
+        elif b == y and c == z:
+            eq.append((a, x))
+
+    old = 0
+    while len(known) != old:
+        old = len(known)
+        known = step(known, between, _from, eq)
+
+    return known
+
+
+def step(known, between, _from, eq):
+    for p, a, b in _from:
+        va = known.get(a, None)
+        vb = known.get(b, None)
+        if sum(x is None for x in [va, vb]) != 1:
+            continue
+        elif va is None:
+            known[a] = solve_from(p, va, vb)
+        elif vb is None:
+            known[b] = solve_from(p, va, vb)
+
+    for a, b, c in between:
+        va = known.get(a, None)
+        vb = known.get(b, None)
+        vc = known.get(c, None)
+        if sum(x is None for x in [va, vb, vc]) != 1:
+            continue
+        elif va is None:
+            known[a] = solve_between(va, vb, vc)
+        elif vb is None:
+            known[b] = solve_between(va, vb, vc)
+        elif vc is None:
+            known[c] = solve_between(va, vb, vc)
+
+    for a, b in eq:
+        va = known.get(a, None)
+        vb = known.get(b, None)
+        if sum(x is None for x in [va, vb]) != 1:
+            continue
+        elif va is None:
+            known[a] = vb
+        elif vb is None:
+            known[b] = va
+
+    return known
 
 
 def part1(data):
-    return data["SHOVEL"](data)
+    return data["SHOVEL"]
+
+
+def p(data, k):
+    print(f"{k}={data[k]}")
 
 
 def part2(data):
-    return data["X"](data)
+    for k, v in data.items():
+        print(f"{k} is at {v}")
+    return data["X"]
 
 
 if __name__ == "__main__":
@@ -90,7 +162,7 @@ if __name__ == "__main__":
         data = parse(fh)
 
     p1 = part1(data)
-    p2 = part2(data)
-
     print(f"part1: {p1}")
+
+    p2 = part2(data)
     print(f"part2: {p2}")
